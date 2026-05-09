@@ -4,6 +4,7 @@ import { useSession, signOut } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { track } from '@/lib/track'
+import Link from 'next/link'
 
 export default function DashboardPage() {
   const { data: session, status } = useSession()
@@ -108,7 +109,7 @@ export default function DashboardPage() {
         </div>
 
         {tracked.length > 0 && (
-          <div className="bg-white rounded-xl border border-gray-200 p-6">
+          <div className="bg-white rounded-xl border border-gray-200 p-6 mb-6">
             <h2 className="font-medium text-gray-900 mb-3">Events fired this session</h2>
             <div className="space-y-2">
               {tracked.map((e, i) => (
@@ -123,6 +124,19 @@ export default function DashboardPage() {
             </div>
           </div>
         )}
+
+        <div className="bg-white rounded-xl border border-gray-200 p-6">
+          <h2 className="font-medium text-gray-900 mb-3">Phase 02 — Feature flags</h2>
+          <p className="text-sm text-gray-500 mb-4">
+            Create and manage feature flags with hash-based rollouts.
+          </p>
+          <Link
+            href="/dashboard/flags"
+            className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition inline-block"
+          >
+            Open flag manager →
+          </Link>
+        </div>
       </main>
     </div>
   )
