@@ -1,0 +1,97 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  name          String?
+  password      String
+  plan          Plan     @default(FREE)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  events        Event[]
+  subscription  Subscription?
+
+  @@map("users")
+}
+
+model Event {
+  id         String   @id @default(cuid())
+  userId     String
+  name       String
+  properties Json     @default("{}")
+  createdAt  DateTime @default(now())
+
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("events")
+}
+
+model Subscription {
+  id                   String    @id @default(cuid())
+  userId               String    @unique
+  stripeCustomerId     String?
+  stripeSubscriptionId String?
+  plan                 Plan      @default(FREE)
+  status               String    @default("active")
+  currentPeriodEnd     DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  user                 User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("subscriptions")
+}
+
+model FeatureFlag {
+  id         String   @id @default(cuid())
+  key        String   @unique
+  name       String
+  enabled    Boolean  @default(false)
+  rolloutPct Int      @default(0)
+  rules      Json     @default("{}")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@map("feature_flags")
+}
+
+model Experiment {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  name        String
+  variants    Json     @default("[]")
+  status      String   @default("draft")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  assignments ExperimentAssignment[]
+
+  @@map("experiments")
+}
+
+model ExperimentAssignment {
+  id           String     @id @default(cuid())
+  userId       String
+  experimentId String
+  variant      String
+  createdAt    DateTime   @default(now())
+
+  experiment   Experiment @relation(fields: [experimentId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, experimentId])
+  @@map("experiment_assignments")
+}
+
+enum Plan {
+  FREE
+  PRO
+  ENTERPRISE
+}
