@@ -5,11 +5,16 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { track } from '@/lib/track'
 import Link from 'next/link'
+import { OnboardingChecklist } from '@/components/OnboardingChecklist'
+import { UpgradeBanner } from '@/components/UpgradeBanner'
+import { UpgradeModal } from '@/components/UpgradeModal'
 
 export default function DashboardPage() {
   const { data: session, status } = useSession()
   const router = useRouter()
   const [tracked, setTracked] = useState<string[]>([])
+  const [showUpgradeModal, setShowUpgradeModal] = useState(false)
+  const [modalFeature, setModalFeature] = useState('')
 
   useEffect(() => {
     if (status === 'unauthenticated') router.push('/login')
@@ -26,6 +31,12 @@ export default function DashboardPage() {
     setTracked(prev => [...prev, eventName])
   }
 
+  function handleLockedFeature(feature: string) {
+    setModalFeature(feature)
+    setShowUpgradeModal(true)
+    track('upgrade_modal_shown', { feature })
+  }
+
   if (status === 'loading') {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -35,6 +46,8 @@ export default function DashboardPage() {
   }
 
   if (status === 'unauthenticated') return null
+
+  const isPro = session?.user?.plan !== 'FREE'
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -63,9 +76,12 @@ export default function DashboardPage() {
             Welcome, {session?.user?.name} 👋
           </h1>
           <p className="text-gray-500 mt-1">
-            Your PLG Engine dashboard — events are being tracked in real time.
+            Your PLG Engine dashboard — events tracked in real time.
           </p>
         </div>
+
+        <UpgradeBanner usedEvents={tracked.length} limitEvents={10} />
+        <OnboardingChecklist />
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
           {[
@@ -88,7 +104,7 @@ export default function DashboardPage() {
         <div className="bg-white rounded-xl border border-gray-200 p-6 mb-6">
           <h2 className="font-medium text-gray-900 mb-1">Event tracker</h2>
           <p className="text-sm text-gray-500 mb-4">
-            Click any button to fire a real event — it gets saved to your database instantly.
+            Click any button to fire a real event saved to your database.
           </p>
           <div className="flex gap-3 flex-wrap">
             {[
@@ -110,7 +126,9 @@ export default function DashboardPage() {
 
         {tracked.length > 0 && (
           <div className="bg-white rounded-xl border border-gray-200 p-6 mb-6">
-            <h2 className="font-medium text-gray-900 mb-3">Events fired this session</h2>
+            <h2 className="font-medium text-gray-900 mb-3">
+              Events fired this session
+            </h2>
             <div className="space-y-2">
               {tracked.map((e, i) => (
                 <div key={i} className="flex items-center gap-3">
@@ -125,19 +143,77 @@ export default function DashboardPage() {
           </div>
         )}
 
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+          <div className="bg-white rounded-xl border border-gray-200 p-6">
+            <h2 className="font-medium text-gray-900 mb-3">
+              Phase 02 — Feature flags
+            </h2>
+            <p className="text-sm text-gray-500 mb-4">
+              Create and manage feature flags with hash-based rollouts.
+            </p>
+            <Link
+              href="/dashboard/flags"
+              className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition inline-block"
+            >
+              Open flag manager →
+            </Link>
+          </div>
+
+          <div className="bg-white rounded-xl border border-gray-200 p-6">
+            <h2 className="font-medium text-gray-900 mb-3">
+              Phase 03 — Billing
+            </h2>
+            <p className="text-sm text-gray-500 mb-4">
+              Upgrade your plan — test with card 4242 4242 4242 4242.
+            </p>
+            <Link
+              href="/dashboard/billing"
+              className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition inline-block"
+            >
+              Open billing →
+            </Link>
+          </div>
+        </div>
+
         <div className="bg-white rounded-xl border border-gray-200 p-6">
-          <h2 className="font-medium text-gray-900 mb-3">Phase 02 — Feature flags</h2>
+          <h2 className="font-medium text-gray-900 mb-3">
+            Phase 04 — Locked features (upgrade prompts)
+          </h2>
           <p className="text-sm text-gray-500 mb-4">
-            Create and manage feature flags with hash-based rollouts.
+            These features are locked for FREE users — click to see the upgrade modal.
           </p>
-          <Link
-            href="/dashboard/flags"
-            className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition inline-block"
-          >
-            Open flag manager →
-          </Link>
+          <div className="flex gap-3 flex-wrap">
+            {[
+              { label: '📊 Advanced analytics', feature: 'Advanced Analytics' },
+              { label: '🧪 A/B Testing', feature: 'A/B Testing' },
+              { label: '📤 Data export', feature: 'Data Export' },
+            ].map(item => (
+              <button
+                key={item.label}
+                onClick={() =>
+                  isPro
+                    ? handleTrack('pro_feature_used')
+                    : handleLockedFeature(item.feature)
+                }
+                className={`text-sm px-4 py-2 rounded-lg transition border ${
+                  isPro
+                    ? 'bg-green-50 text-green-700 border-green-200'
+                    : 'bg-gray-50 text-gray-500 border-gray-200 hover:border-blue-300'
+                }`}
+              >
+                {isPro ? '✓ ' : '🔒 '}
+                {item.label}
+              </button>
+            ))}
+          </div>
         </div>
       </main>
+
+      <UpgradeModal
+        isOpen={showUpgradeModal}
+        onClose={() => setShowUpgradeModal(false)}
+        feature={modalFeature}
+      />
     </div>
   )
 }
