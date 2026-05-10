@@ -143,7 +143,7 @@ export default function DashboardPage() {
           </div>
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
           <div className="bg-white rounded-xl border border-gray-200 p-6">
             <h2 className="font-medium text-gray-900 mb-3">
               Phase 02 — Feature flags
@@ -171,6 +171,21 @@ export default function DashboardPage() {
               className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition inline-block"
             >
               Open billing →
+            </Link>
+          </div>
+
+          <div className="bg-white rounded-xl border border-gray-200 p-6">
+            <h2 className="font-medium text-gray-900 mb-3">
+              Phase 05 — Analytics
+            </h2>
+            <p className="text-sm text-gray-500 mb-4">
+              Event trends, cohort data, and A/B experiments.
+            </p>
+            <Link
+              href="/dashboard/analytics"
+              className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition inline-block"
+            >
+              Open analytics →
             </Link>
           </div>
         </div>
